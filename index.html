@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#4b2e83" />
+<meta name="description" content="Quinielas 8A — Jornada 1 Clausura 2027. Marca tus partidos y envía tu quiniela por WhatsApp." />
+<link rel="icon" href="data:," />
+<title>Quinielas 8A — Jornada 1 Clausura 2027</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #2a1a4d;
+    background-image: radial-gradient(120% 60% at 50% 0%, #4b2e83 0%, #2a1a4d 70%);
+    color: #1d1430;
+    padding: 10px 8px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .card {
+    position: relative;
+    background: #f4f1fa;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 34px rgba(0,0,0,.45);
+  }
+  /* Balón de fondo apenas visible */
+  .ball-bg {
+    position: absolute; top: 150px; left: 50%;
+    width: 460px; height: 460px;
+    transform: translateX(-50%);
+    opacity: .055; pointer-events: none; z-index: 0;
+  }
+  .card > *:not(.ball-bg) { position: relative; z-index: 1; }
+
+  header {
+    background: linear-gradient(135deg, #5b3a9e 0%, #43297c 55%, #35205f 100%);
+    color: #fff; text-align: center;
+    padding: 14px 12px 12px;
+    border-bottom: 3px solid #f2b705;
+  }
+  .logo { width: 62px; height: 62px; display: block; margin: 0 auto 4px; }
+  header h1 {
+    margin: 0; font-size: 30px; font-weight: 900; letter-spacing: .5px; line-height: 1.05;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  header h1 .gold { color: #ffc81f; }
+  header p { margin: 3px 0 0; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #e6def7; }
+
+  .matches { padding: 8px 8px 0; }
+  .match {
+    display: grid;
+    grid-template-columns: 46px 1fr 46px 1fr 46px;
+    align-items: stretch;
+    background: rgba(255,255,255,.82);
+    border: 1px solid #ddd4ef;
+    border-radius: 9px;
+    margin-bottom: 5px;
+    overflow: hidden;
+  }
+  .pick {
+    border: 0; background: #e9e3f6; color: #3a2a63;
+    font-size: 19px; font-weight: 900; min-height: 50px; padding: 0;
+    transition: background .12s, color .12s;
+  }
+  .pick:active { transform: scale(.96); }
+  .pick.sel { background: #ffc81f; color: #2a1a00; box-shadow: inset 0 0 0 2px #d99e00; }
+  .pick:focus-visible, .btn:focus-visible, .copy:focus-visible, .strip-x:focus-visible, #send:focus-visible {
+    outline: 3px solid #7c5cd6; outline-offset: -3px;
+  }
+  .team { display: flex; align-items: center; gap: 7px; padding: 5px 7px; min-width: 0; }
+  .team.away { flex-direction: row-reverse; text-align: right; }
+  .team > span:last-child { min-width: 0; }
+  .crest {
+    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9.5px; font-weight: 900; letter-spacing: .2px; color: #fff;
+    border: 2px solid rgba(255,255,255,.85);
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    text-shadow: 0 1px 1px rgba(0,0,0,.45);
+  }
+  .team .name { font-size: 15.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .team .when { display: block; font-size: 11px; font-weight: 600; color: #7a6ea3; margin-top: 1px; white-space: nowrap; }
+
+  .pricebar {
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: #35205f; color: #fff;
+    margin: 4px 8px 0; padding: 8px 12px; border-radius: 9px;
+    font-size: 16px; font-weight: 900; letter-spacing: .3px;
+  }
+  .pricebar .price b { color: #ffc81f; }
+  .pricebar .close b { color: #ff8fa3; }
+
+  .pay { padding: 12px 14px 4px; text-align: center; }
+  .pay h2 { margin: 0 0 8px; font-size: 17px; font-weight: 900; letter-spacing: 1px; color: #43297c; }
+  .clabe {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid #ddd4ef; border-radius: 9px;
+    padding: 7px 8px 7px 12px; margin-bottom: 7px; text-align: left;
+  }
+  .clabe .bank { font-weight: 900; font-size: 16px; color: #35205f; min-width: 52px; }
+  .clabe .num { flex: 1; font-size: 15.5px; font-weight: 700; letter-spacing: .4px; white-space: nowrap; }
+  .copy {
+    border: 0; background: #5b3a9e; color: #fff; font-weight: 800; font-size: 14px;
+    border-radius: 7px; padding: 9px 13px; min-height: 38px; min-width: 76px;
+  }
+  .copy.done { background: #1e9e4a; }
+  .pay .titular { margin: 2px 0 0; font-size: 13.5px; color: #4c3f73; }
+  .pay .titular b { color: #1d1430; }
+
+  .totalrow {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px 0;
+  }
+  .total { font-size: 24px; font-weight: 900; white-space: nowrap; }
+  .total span { color: #43297c; }
+  #name {
+    flex: 1; min-width: 0; min-height: 46px;
+    border: 2px solid #c9bce8; border-radius: 9px;
+    padding: 8px 12px; font-size: 16px; font-weight: 600; background: #fff; color: #1d1430;
+  }
+  #name:focus { outline: none; border-color: #5b3a9e; }
+  #name::placeholder { color: #9a8cc0; font-weight: 500; }
+
+  .how {
+    margin: 12px 14px 0; background: #e9e3f6; border-radius: 9px;
+    padding: 10px 13px; font-size: 14.5px; line-height: 1.45; color: #35205f;
+  }
+  .how b { color: #1d1430; }
+
+  #strips { padding: 0 14px; }
+  .strip {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff8e1; border: 1.5px dashed #d99e00; border-radius: 9px;
+    padding: 8px 8px 8px 12px; margin-top: 8px;
+    font-size: 14px; font-weight: 700; color: #4a3800;
+  }
+  .strip .letters { flex: 1; letter-spacing: .5px; word-break: break-word; }
+  .strip .cost { font-weight: 900; white-space: nowrap; }
+  .strip-x {
+    border: 0; background: #c62828; color: #fff; font-weight: 900;
+    width: 36px; height: 36px; border-radius: 8px; font-size: 16px; flex: 0 0 auto;
+  }
+
+  .actions {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    padding: 14px 14px 0;
+  }
+  .btn {
+    border-radius: 10px; font-size: 16px; font-weight: 900; letter-spacing: .3px;
+    min-height: 52px; padding: 8px 4px;
+  }
+  .btn:active { transform: scale(.97); }
+  #clear { background: #fff; color: #b3261e; border: 2px solid #b3261e; }
+  #add { background: #43297c; color: #fff; border: 2px solid #43297c; }
+  #random { background: #ffc81f; color: #2a1a00; border: 2px solid #d99e00; }
+
+  #error {
+    display: none; margin: 12px 14px 0;
+    background: #fdecea; border: 1.5px solid #e57373; color: #8e1414;
+    border-radius: 9px; padding: 10px 13px;
+    font-size: 15px; font-weight: 700; text-align: center;
+  }
+  #error.show { display: block; }
+
+  #send {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 14px 14px 0; min-height: 64px;
+    background: linear-gradient(180deg, #25c05e, #128c3e);
+    color: #fff; text-decoration: none;
+    font-size: 26px; font-weight: 900; letter-spacing: .5px;
+    border-radius: 12px; box-shadow: 0 5px 0 #0b6b2d, 0 9px 18px rgba(18,140,62,.35);
+  }
+  #send:active { transform: translateY(3px); box-shadow: 0 2px 0 #0b6b2d; }
+  #send svg { width: 30px; height: 30px; flex: 0 0 auto; }
+  .send-note {
+    text-align: center; font-size: 13.5px; color: #4c3f73;
+    padding: 10px 18px 16px; margin: 0; line-height: 1.45;
+  }
+
+  @media (max-width: 420px) {
+    .team { gap: 5px; padding: 5px 5px; }
+    .team .name { font-size: 12.5px; letter-spacing: -.2px; }
+    .team .when { font-size: 10.5px; white-space: normal; line-height: 1.25; }
+    .crest { width: 27px; height: 27px; font-size: 8px; }
+    .match { grid-template-columns: 38px 1fr 38px 1fr 38px; }
+    .pick { font-size: 17px; }
+    .pricebar { font-size: 13.5px; padding: 8px 10px; flex-wrap: nowrap; }
+    .clabe .num { font-size: 13.5px; }
+    .clabe .bank { min-width: 46px; font-size: 14.5px; }
+    .total { font-size: 20px; }
+    .btn { font-size: 14.5px; }
+    header h1 { font-size: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <svg class="ball-bg" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#43297c" stroke-width="1.6"/>
+      <polygon points="50,34 65,45 59,62 41,62 35,45" fill="#43297c"/>
+      <path d="M50 34 L50 8 M65 45 L88 34 M59 62 L72 82 M41 62 L28 82 M35 45 L12 34" stroke="#43297c" stroke-width="1.6" fill="none"/>
+      <polygon points="50,2 60,10 40,10" fill="#43297c"/>
+      <polygon points="94,28 90,42 80,36" fill="#43297c"/>
+      <polygon points="6,28 10,42 20,36" fill="#43297c"/>
+      <polygon points="78,90 64,90 70,78" fill="#43297c"/>
+      <polygon points="22,90 36,90 30,78" fill="#43297c"/>
+    </svg>
+
+    <header>
+      <!-- Logo: portero atajando, dibujado en SVG -->
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo Quinielas 8A: portero atajando un balón">
+        <circle cx="50" cy="50" r="47" fill="#2a1a4d" stroke="#ffc81f" stroke-width="4"/>
+        <path d="M18 78 L18 26 L82 26 L82 78" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M18 40 L82 40 M32 26 L32 78 M68 26 L68 78" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+        <!-- balón -->
+        <circle cx="74" cy="20" r="9" fill="#ffffff" stroke="#2a1a4d" stroke-width="2"/>
+        <polygon points="74,15 78.5,18.5 76.8,23.5 71.2,23.5 69.5,18.5" fill="#2a1a4d"/>
+        <!-- portero -->
+        <circle cx="46" cy="40" r="6.5" fill="#f2c094"/>
+        <path d="M46 47 L44 62" stroke="#ffc81f" stroke-width="8" stroke-linecap="round"/>
+        <path d="M45 50 L62 32" stroke="#ffc81f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M45 52 L30 60" stroke="#ffc81f" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="65" cy="29" r="5.5" fill="#ffffff" stroke="#2a1a4d" stroke-width="1.6"/>
+        <circle cx="27" cy="62" r="5.5" fill="#ffffff" stroke="#2a1a4d" stroke-width="1.6"/>
+        <path d="M44 62 L34 78 M44 62 L56 76" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+        <text x="50" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#ffc81f">8A</text>
+      </svg>
+      <h1>QUINIELAS <span class="gold">8A</span></h1>
+      <p>JORNADA 1 · CLAUSURA 2027</p>
+    </header>
+
+    <div class="matches" id="matches"></div>
+
+    <div class="pricebar">
+      <span class="price">PRECIO: <b>$10.00</b></span>
+      <span class="close">CIERRE: <b>VIERNES 5:00 P.M.</b></span>
+    </div>
+
+    <section class="pay" aria-label="Datos para pagar por transferencia">
+      <h2>PAGA POR TRANSFERENCIA</h2>
+      <div class="clabe">
+        <span class="bank">BBVA</span>
+        <span class="num">0121 8001 5642 7720 84</span>
+        <button type="button" class="copy" data-copy="012180015642772084" aria-label="Copiar CLABE BBVA">Copiar</button>
+      </div>
+      <div class="clabe">
+        <span class="bank">HSBC</span>
+        <span class="num">0211 8006 6062 3384 59</span>
+        <button type="button" class="copy" data-copy="021180066062338459" aria-label="Copiar CLABE HSBC">Copiar</button>
+      </div>
+      <p class="titular">Titular: <b>Osvaldo Ochoa Rocha</b> · Manda captura junto con tu quiniela.</p>
+    </section>
+
+    <div class="totalrow">
+      <div class="total">TOTAL: <span id="total">$10.00</span></div>
+      <input id="name" type="text" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre" />
+    </div>
+
+    <p class="how">
+      <b>1.</b> Pon tu nombre. <b>2.</b> Marca tus partidos: <b>L</b> gana el local, <b>E</b> empate, <b>V</b> gana el visitante (puedes marcar doble o triple). <b>3.</b> Toca <b>AGREGAR</b> si quieres otra quiniela. <b>4.</b> Toca <b>ENVIAR</b> y en WhatsApp solo toca enviar.
+    </p>
+
+    <div id="strips" aria-live="polite"></div>
+
+    <div class="actions">
+      <button type="button" class="btn" id="clear">LIMPIAR</button>
+      <button type="button" class="btn" id="add">+ AGREGAR</button>
+      <button type="button" class="btn" id="random">ALEATORIO</button>
+    </div>
+
+    <p id="error" role="alert"></p>
+
+    <a id="send" href="#" rel="noopener">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9.4 3 4 8.3 4 14.9c0 2.4.7 4.7 2 6.7L4.6 27l5.6-1.4c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.9 0-3.7-.5-5.3-1.5l-.4-.2-3.9 1 1-3.8-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.7C5.4 9.4 10.2 4.7 16 4.7s10.6 4.7 10.6 10.4S21.8 24.7 16 24.7zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9.8.3 1.4.5 1.9.7.8.2 1.5.2 2 .1.6-.1 1.9-.8 2.1-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+      <span id="send-label">ENVIAR (1)</span>
+    </a>
+    <p class="send-note">Al tocar ENVIAR se abre WhatsApp con tu quiniela ya escrita. Solo toca enviar y adjunta tu comprobante de pago.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PHONE = "525580751826";
+  var PRICE = 10;
+  var LETTERS = ["L", "E", "V"];
+
+  var MATCHES = [
+    { home: "ATLANTE",   hc: "ATL", hcol: "#b01e3c", away: "QUERÉTARO", ac: "QRO", acol: "#1b3a8f", when: "vie 8 ene · 7:00 p.m." },
+    { home: "ATLAS",     hc: "ATS", hcol: "#c8102e", away: "LEÓN",      ac: "LEO", acol: "#0a7a3d", when: "vie 8 ene · 9:00 p.m." },
+    { home: "FC JUÁREZ", hc: "FCJ", hcol: "#0e7a5f", away: "CRUZ AZUL", ac: "CAZ", acol: "#2456c8", when: "vie 8 ene · 9:00 p.m." },
+    { home: "SAN LUIS",  hc: "ASL", hcol: "#d22630", away: "PUMAS",     ac: "PUM", acol: "#8a6d1f", when: "sáb 9 ene · 5:00 p.m." },
+    { home: "TIGRES",    hc: "TIG", hcol: "#e8a200", away: "SANTOS",    ac: "SAN", acol: "#0a7a3d", when: "sáb 9 ene · 7:00 p.m." },
+    { home: "AMÉRICA",   hc: "AME", hcol: "#c8102e", away: "NECAXA",    ac: "NEC", acol: "#d22630", when: "sáb 9 ene · 7:00 p.m." },
+    { home: "TIJUANA",   hc: "TIJ", hcol: "#c8102e", away: "CHIVAS",    ac: "CHI", acol: "#b01e3c", when: "sáb 9 ene · 9:00 p.m." },
+    { home: "TOLUCA",    hc: "TOL", hcol: "#c8102e", away: "PUEBLA",    ac: "PUE", acol: "#3a6ea5", when: "dom 10 ene · 6:00 p.m." },
+    { home: "PACHUCA",   hc: "PAC", hcol: "#2456c8", away: "MONTERREY", ac: "MTY", acol: "#1b2a6b", when: "dom 10 ene · 8:00 p.m." }
+  ];
+
+  // current: una lista de letras marcadas por partido. added: quinielas ya agregadas.
+  var current = MATCHES.map(function () { return []; });
+  var added = [];
+
+  var matchesEl = document.getElementById("matches");
+  var totalEl = document.getElementById("total");
+  var nameEl = document.getElementById("name");
+  var stripsEl = document.getElementById("strips");
+  var errorEl = document.getElementById("error");
+  var sendEl = document.getElementById("send");
+  var sendLabel = document.getElementById("send-label");
+  var pickBtns = [];
+
+  function money(n) {
+    return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function combos(picks) {
+    var c = 1;
+    picks.forEach(function (p) { c *= Math.max(1, p.length); });
+    return c;
+  }
+  function cost(picks) { return combos(picks) * PRICE; }
+  function isComplete(picks) {
+    return picks.every(function (p) { return p.length > 0; });
+  }
+  function hasAny(picks) {
+    return picks.some(function (p) { return p.length > 0; });
+  }
+  function missing(picks) {
+    var out = [];
+    picks.forEach(function (p, i) { if (!p.length) out.push(i + 1); });
+    return out;
+  }
+  function lineOf(picks) {
+    return picks.map(function (p) {
+      return LETTERS.filter(function (l) { return p.indexOf(l) >= 0; }).join("/");
+    }).join(" ");
+  }
+  function allQuinielas() {
+    var list = added.slice();
+    if (isComplete(current)) list.push(current);
+    return list;
+  }
+  function grandTotal() {
+    var t = 0;
+    added.forEach(function (q) { t += cost(q); });
+    if (hasAny(current) || added.length === 0) t += cost(current);
+    return t;
+  }
+  function sendCount() {
+    return added.length + ((hasAny(current) || added.length === 0) ? 1 : 0);
+  }
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.add("show");
+  }
+  function hideError() {
+    errorEl.textContent = "";
+    errorEl.classList.remove("show");
+  }
+
+  function buildMessage() {
+    var name = nameEl.value.trim();
+    var lines = ["⚽ Quinielas 8A ⚽", "Nombre: " + name, "Total: " + money(grandTotal())];
+    allQuinielas().forEach(function (q, i) {
+      lines.push((i + 1) + ". " + lineOf(q));
+    });
+    lines.push("Te mando mi comprobante de pago.");
+    return lines.join("\n");
+  }
+
+  function refresh() {
+    pickBtns.forEach(function (row, i) {
+      row.forEach(function (btn, j) {
+        var on = current[i].indexOf(LETTERS[j]) >= 0;
+        btn.classList.toggle("sel", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+
+    stripsEl.innerHTML = "";
+    added.forEach(function (q, i) {
+      var strip = document.createElement("div");
+      strip.className = "strip";
+      var letters = document.createElement("span");
+      letters.className = "letters";
+      letters.textContent = (i + 1) + ". " + lineOf(q);
+      var costEl = document.createElement("span");
+      costEl.className = "cost";
+      costEl.textContent = money(cost(q));
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "strip-x";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "Quitar quiniela " + (i + 1));
+      x.addEventListener("click", function () {
+        added.splice(i, 1);
+        hideError();
+        refresh();
+      });
+      strip.appendChild(letters);
+      strip.appendChild(costEl);
+      strip.appendChild(x);
+      stripsEl.appendChild(strip);
+    });
+
+    totalEl.textContent = money(grandTotal());
+    sendLabel.textContent = "ENVIAR (" + sendCount() + ")";
+    sendEl.href = "https://api.whatsapp.com/send/?phone=" + PHONE +
+      "&text=" + encodeURIComponent(buildMessage()) +
+      "&type=phone_number&app_absent=0";
+  }
+
+  // Construir la tabla de partidos
+  MATCHES.forEach(function (m, i) {
+    var row = document.createElement("div");
+    row.className = "match";
+
+    var labels = [
+      "Gana " + m.home + " (L)",
+      "Empate " + m.home + " vs " + m.away + " (E)",
+      "Gana " + m.away + " (V)"
+    ];
+    var btns = LETTERS.map(function (letter, j) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick";
+      b.textContent = letter;
+      b.setAttribute("aria-label", labels[j]);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        var idx = current[i].indexOf(letter);
+        if (idx >= 0) current[i].splice(idx, 1);
+        else current[i].push(letter);
+        hideError();
+        refresh();
+      });
+      return b;
+    });
+    pickBtns.push(btns);
+
+    function teamCell(name, code, color, when, away) {
+      var cell = document.createElement("div");
+      cell.className = "team" + (away ? " away" : "");
+      var crest = document.createElement("span");
+      crest.className = "crest";
+      crest.style.background = color;
+      crest.textContent = code;
+      crest.setAttribute("aria-hidden", "true");
+      var text = document.createElement("span");
+      var nm = document.createElement("span");
+      nm.className = "name";
+      nm.textContent = name;
+      text.appendChild(nm);
+      if (when) {
+        var w = document.createElement("span");
+        w.className = "when";
+        w.textContent = when;
+        text.appendChild(w);
+      }
+      cell.appendChild(crest);
+      cell.appendChild(text);
+      return cell;
+    }
+
+    row.appendChild(btns[0]);
+    row.appendChild(teamCell(m.home, m.hc, m.hcol, m.when, false));
+    row.appendChild(btns[1]);
+    row.appendChild(teamCell(m.away, m.ac, m.acol, null, true));
+    row.appendChild(btns[2]);
+    matchesEl.appendChild(row);
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    current = MATCHES.map(function () { return []; });
+    hideError();
+    refresh();
+  });
+
+  document.getElementById("add").addEventListener("click", function () {
+    if (!isComplete(current)) {
+      showError("Marca todos los partidos antes de agregar. Te faltan: " + missing(current).join(", ") + ".");
+      return;
+    }
+    added.push(current.map(function (p) { return p.slice(); }));
+    current = MATCHES.map(function () { return []; });
+    hideError();
+    refresh();
+  });
+
+  document.getElementById("random").addEventListener("click", function () {
+    current = MATCHES.map(function () {
+      return [LETTERS[Math.floor(Math.random() * 3)]];
+    });
+    hideError();
+    refresh();
+  });
+
+  nameEl.addEventListener("input", function () {
+    hideError();
+    refresh();
+  });
+
+  // ENVIAR es un enlace directo a WhatsApp: sin diálogo de confirmación y
+  // sin borrar las marcas. Solo se detiene si falta el nombre o hay una
+  // quiniela a medias, para que no se mande incompleta.
+  sendEl.addEventListener("click", function (ev) {
+    if (!nameEl.value.trim()) {
+      ev.preventDefault();
+      showError("Pon tu nombre para enviar tu quiniela.");
+      nameEl.focus();
+      return;
+    }
+    if (hasAny(current) && !isComplete(current)) {
+      ev.preventDefault();
+      showError("Te faltan partidos por marcar: " + missing(current).join(", ") + ". Complétalos o toca LIMPIAR.");
+      return;
+    }
+    if (added.length === 0 && !isComplete(current)) {
+      ev.preventDefault();
+      showError("Marca todos los partidos para enviar. Te faltan: " + missing(current).join(", ") + ".");
+      return;
+    }
+    hideError();
+    refresh(); // href siempre con el mensaje más reciente
+  });
+
+  // Botones Copiar CLABE, con respaldo para navegadores viejos
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      function done() {
+        var old = btn.textContent;
+        btn.textContent = "¡Copiada!";
+        btn.classList.add("done");
+        setTimeout(function () {
+          btn.textContent = old;
+          btn.classList.remove("done");
+        }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { /* sin portapapeles */ }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
